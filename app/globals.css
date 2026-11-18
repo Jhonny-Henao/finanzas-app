@@ -58,3 +58,164 @@ button {
 .animate-fade {
   animation: fadeIn 0.25s ease-out;
 }
+
+/* =========================================================
+   TEMAS — pega esto al FINAL de tu globals.css
+   Modos:   data-theme = light | dark | amoled
+   Colores: data-accent = slate | violet | emerald | blue | rose | amber
+   ========================================================= */
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-soft: #64748b;
+  --text-muted: #94a3b8;
+
+  --accent: #0f172a;
+  --accent-contrast: #ffffff;
+  --hero-bg: #0f172a;
+  --hero-fg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface-2: #1c2740;
+  --surface-3: #172036;
+  --border: #26324d;
+  --text: #f1f5f9;
+  --text-soft: #a8b3c7;
+  --text-muted: #6b7a95;
+}
+
+[data-theme="amoled"] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #161616;
+  --surface-3: #111111;
+  --border: #222222;
+  --text: #fafafa;
+  --text-soft: #a3a3a3;
+  --text-muted: #6b6b6b;
+}
+
+/* ---------- Colores de acento ---------- */
+
+[data-theme="dark"][data-accent="slate"],
+[data-theme="amoled"][data-accent="slate"] {
+  --accent: #f1f5f9;
+  --accent-contrast: #0f172a;
+  --hero-bg: #1e293b;
+}
+
+[data-accent="violet"] {
+  --accent: #7c3aed;
+  --accent-contrast: #fff;
+  --hero-bg: linear-gradient(135deg, #7c3aed, #4c1d95);
+}
+[data-accent="emerald"] {
+  --accent: #059669;
+  --accent-contrast: #fff;
+  --hero-bg: linear-gradient(135deg, #059669, #064e3b);
+}
+[data-accent="blue"] {
+  --accent: #2563eb;
+  --accent-contrast: #fff;
+  --hero-bg: linear-gradient(135deg, #2563eb, #1e3a8a);
+}
+[data-accent="rose"] {
+  --accent: #e11d48;
+  --accent-contrast: #fff;
+  --hero-bg: linear-gradient(135deg, #e11d48, #881337);
+}
+[data-accent="amber"] {
+  --accent: #d97706;
+  --accent-contrast: #fff;
+  --hero-bg: linear-gradient(135deg, #d97706, #78350f);
+}
+
+/* ---------- Base ---------- */
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---------- Clases propias ---------- */
+
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.btn-accent:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hero-card {
+  background: var(--hero-bg);
+  color: var(--hero-fg);
+}
+.progress-fill {
+  background: var(--accent);
+}
+.chip-active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+/* El botón de borrar siempre se ve en celular (no hay hover);
+   en escritorio aparece al pasar el mouse. */
+@media (hover: hover) {
+  .row-action {
+    opacity: 0;
+  }
+  .group:hover .row-action,
+  .row-action:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* ---------- Compatibilidad: remapea las clases de Tailwind que ya
+   usan tus componentes (AccountCard, etc.) en modo oscuro/negro ---------- */
+
+:is([data-theme="dark"], [data-theme="amoled"]) {
+  .bg-white { background-color: var(--surface); }
+  .bg-slate-50 { background-color: var(--surface-3); }
+  .bg-slate-100 { background-color: var(--surface-2); }
+  .hover\:bg-white:hover { background-color: var(--surface); }
+  .hover\:bg-slate-50:hover { background-color: var(--surface-3); }
+  .hover\:bg-slate-100:hover { background-color: var(--surface-2); }
+  .hover\:bg-slate-200:hover { background-color: var(--border); }
+
+  .text-slate-900,
+  .text-slate-800,
+  .text-slate-700 { color: var(--text); }
+  .text-slate-600,
+  .text-slate-500 { color: var(--text-soft); }
+  .text-slate-400,
+  .text-slate-300 { color: var(--text-muted); }
+
+  .border-slate-200,
+  .border-slate-100 { border-color: var(--border); }
+  .ring-slate-100 { --tw-ring-color: var(--border); }
+  .focus\:ring-slate-100:focus { --tw-ring-color: var(--surface-2); }
+  .focus\:border-slate-900:focus { border-color: var(--accent); }
+
+  .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14); }
+  .bg-red-50 { background-color: rgba(239, 68, 68, 0.14); }
+  .bg-violet-50 { background-color: rgba(139, 92, 246, 0.16); }
+  .text-emerald-700 { color: #6ee7b7; }
+  .text-emerald-600 { color: #34d399; }
+  .text-red-500 { color: #f87171; }
+  .text-violet-600 { color: #a78bfa; }
+}
+
+.focus\:border-slate-900:focus {
+  border-color: var(--accent);
+}
