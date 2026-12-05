@@ -26,6 +26,8 @@ import { CATEGORY_ICONS } from "../lib/categories";
 import AccountCard from "./AccountCard";
 import TransactionModal from "./TransactionModal";
 import ThemeSwitcher from "./ThemeSwitcher";
+import ModuleTabs from "./ModuleTabs";
+import InvestmentsView from "./InvestmentsView";
 
 const FILTERS = [
   { id: "all", label: "Todos" },
@@ -36,6 +38,9 @@ const FILTERS = [
 export default function Dashboard() {
   const [data, setData] = useState({ accounts: [], savings: [] });
   const [loaded, setLoaded] = useState(false);
+
+  // Módulo activo: "accounts" (quincenas) o "investments" (compras en pareja)
+  const [view, setView] = useState("accounts");
 
   const [selectedAccountId, setSelectedAccountId] = useState(null);
 
@@ -336,6 +341,34 @@ export default function Dashboard() {
     );
   }
 
+  /* ===================== MÓDULO DE INVERSIONES ===================== */
+
+  /*
+   * Las inversiones se guardan aparte (lib/investments.js). Solo tocan las
+   * cuentas cuando eliges "descontar mi parte de una cuenta".
+   */
+  if (view === "investments") {
+    return (
+      <InvestmentsView
+        accounts={data.accounts}
+        onChangeView={(next) => {
+          setSelectedAccountId(null);
+          setView(next);
+        }}
+        onUpdateAccounts={(accounts) => {
+          const newData = { ...data, accounts };
+
+          if (!saveData(newData)) {
+            return false;
+          }
+
+          setData(newData);
+          return true;
+        }}
+      />
+    );
+  }
+
   /* ===================== DETALLE DE CUENTA ===================== */
 
   if (selectedAccount) {
@@ -615,6 +648,8 @@ export default function Dashboard() {
             </button>
           </div>
         </header>
+
+        <ModuleTabs view={view} onChange={setView} />
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2">
           <div className="hero-card relative overflow-hidden rounded-3xl p-6 shadow-xl">
