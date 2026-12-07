@@ -1,4 +1,5 @@
 import "./globals.css";
+import { ConfirmProvider } from "../components/ConfirmDialog";
 
 export const metadata = {
   title: "Mis Finanzas",
@@ -31,7 +32,9 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <ConfirmProvider>{children}</ConfirmProvider>
+      </body>
     </html>
   );
 }

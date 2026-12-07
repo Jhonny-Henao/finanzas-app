@@ -28,6 +28,7 @@ import {
 } from "../lib/investments";
 
 import ThemeSwitcher from "./ThemeSwitcher";
+import { useConfirm } from "./ConfirmDialog";
 import ModuleTabs from "./ModuleTabs";
 import InvestmentModal from "./InvestmentModal";
 import PaymentModal from "./PaymentModal";
@@ -52,6 +53,7 @@ export default function InvestmentsView({
   onUpdateAccounts,
   onChangeView,
 }) {
+  const confirm = useConfirm();
   const [state, setState] = useState({ partnerName: "Mi pareja", items: [] });
   const [loaded, setLoaded] = useState(false);
 
@@ -211,20 +213,20 @@ export default function InvestmentsView({
     });
   }
 
-  function handleDeletePayment(paymentId) {
+  async function handleDeletePayment(paymentId) {
     if (!selected) return;
 
     const payment = selected.payments.find((p) => p.id === paymentId);
 
     if (!payment) return;
 
-    const ok = window.confirm(
-      `¿Eliminar este pago de ${money(payment.amount)}?${
-        payment.transactionId
-          ? " También se quitará el gasto que se descontó de la cuenta."
-          : ""
-      }`
-    );
+    const ok = await confirm({
+      title: "Eliminar pago",
+      message: payment.transactionId
+        ? "También se quitará el gasto que se descontó de la cuenta."
+        : "Se quita de la lista de pagos.",
+      detail: money(payment.amount),
+    });
 
     if (!ok) return;
 
@@ -246,16 +248,18 @@ export default function InvestmentsView({
     });
   }
 
-  function handleDeleteItem() {
+  async function handleDeleteItem() {
     if (!selected) return;
 
     const hasLinked = selected.payments.some((p) => p.transactionId);
 
-    const ok = window.confirm(
-      `¿Eliminar "${selected.name}"? Se borran también sus pagos${
+    const ok = await confirm({
+      title: "Eliminar compra",
+      message: `Se borran también sus pagos${
         hasLinked ? " y los gastos descontados de tus cuentas" : ""
-      }. Esta acción no se puede deshacer.`
-    );
+      }. Esta acción no se puede deshacer.`,
+      detail: selected.name,
+    });
 
     if (!ok) return;
 

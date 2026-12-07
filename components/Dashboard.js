@@ -27,6 +27,7 @@ import AccountCard from "./AccountCard";
 import TransactionModal from "./TransactionModal";
 import ThemeSwitcher from "./ThemeSwitcher";
 import ModuleTabs from "./ModuleTabs";
+import { useConfirm } from "./ConfirmDialog";
 import InvestmentsView from "./InvestmentsView";
 
 const FILTERS = [
@@ -36,6 +37,7 @@ const FILTERS = [
 ];
 
 export default function Dashboard() {
+  const confirm = useConfirm();
   const [data, setData] = useState({ accounts: [], savings: [] });
   const [loaded, setLoaded] = useState(false);
 
@@ -163,18 +165,21 @@ export default function Dashboard() {
 
   /* ===================== ELIMINAR CUENTA ===================== */
 
-  function deleteAccount(id) {
-    const confirmDelete = window.confirm(
-      "¿Seguro que quieres eliminar esta cuenta? Esta acción no se puede deshacer."
-    );
-
-    if (!confirmDelete) {
-      return;
-    }
-
+  async function deleteAccount(id) {
     const accountToDelete = data.accounts.find((account) => account.id === id);
 
     if (!accountToDelete) {
+      return;
+    }
+
+    const confirmDelete = await confirm({
+      title: "Eliminar cuenta",
+      message:
+        "Se borran también todos sus movimientos. Esta acción no se puede deshacer.",
+      detail: accountToDelete.name,
+    });
+
+    if (!confirmDelete) {
       return;
     }
 
@@ -251,7 +256,7 @@ export default function Dashboard() {
 
   /* ===================== ELIMINAR MOVIMIENTO ===================== */
 
-  function deleteTransaction(transactionId) {
+  async function deleteTransaction(transactionId) {
     if (!selectedAccount) {
       return;
     }
@@ -264,11 +269,13 @@ export default function Dashboard() {
       return;
     }
 
-    const confirmDelete = window.confirm(
-      `¿Eliminar "${transaction.category}" por $${Number(
+    const confirmDelete = await confirm({
+      title: "Eliminar movimiento",
+      message: "Se quita de la cuenta y no se puede recuperar.",
+      detail: `${transaction.category} · $${Number(
         transaction.amount || 0
-      ).toLocaleString("es-CO")}?`
-    );
+      ).toLocaleString("es-CO")}`,
+    });
 
     if (!confirmDelete) {
       return;

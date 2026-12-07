@@ -219,3 +219,181 @@ body {
 .focus\:border-slate-900:focus {
   border-color: var(--accent);
 }
+/* =========================================================
+   CONFIRMACIÓN DE BORRADO (ConfirmDialog) — "mantén para eliminar"
+   ========================================================= */
+
+.cd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: cdOverlay 0.18s ease-out;
+}
+
+.cd-card {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 24px 18px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+  animation: cdPop 0.28s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.cd-card.is-done {
+  animation: cdOut 0.26s ease-in forwards;
+}
+
+.cd-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  color: #e11d48;
+  background: color-mix(in srgb, #e11d48 12%, transparent);
+  border-radius: 999px;
+  transition: transform 0.2s ease;
+}
+
+.cd-icon.is-holding {
+  animation: cdShake 0.12s linear infinite;
+}
+
+.cd-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.cd-message {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.cd-chip {
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 7px 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+
+.cd-hold {
+  position: relative;
+  width: 100%;
+  height: 50px;
+  margin-top: 22px;
+  overflow: hidden;
+  color: #e11d48;
+  font-size: 14px;
+  font-weight: 800;
+  background: color-mix(in srgb, #e11d48 10%, transparent);
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s ease;
+}
+
+.cd-hold:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, #e11d48 40%, transparent);
+}
+
+.cd-hold.is-holding {
+  transform: scale(0.98);
+}
+
+.cd-fill {
+  position: absolute;
+  inset: 0;
+  background: #e11d48;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+
+.cd-hold.is-holding .cd-fill,
+.cd-card.is-done .cd-fill {
+  transform: scaleX(1);
+  transition: transform var(--hold, 700ms) linear;
+}
+
+.cd-label {
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s ease;
+}
+
+.cd-hold.is-holding .cd-label,
+.cd-card.is-done .cd-label {
+  color: #fff;
+}
+
+.cd-cancel {
+  margin-top: 6px;
+  padding: 10px 20px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.cd-cancel:hover,
+.cd-cancel:focus-visible {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+@keyframes cdOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cdPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cdOut {
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes cdShake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-1.5px) rotate(-4deg); }
+  75% { transform: translateX(1.5px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-icon.is-holding { animation: none; }
+}
